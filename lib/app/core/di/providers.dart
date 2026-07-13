@@ -25,6 +25,7 @@ import '../../../features/cliente/domain/usecases/salvar_meu_endereco_use_case.d
 import '../../../features/cliente/presentation/controllers/cartoes_controller.dart';
 import '../../../features/cliente/presentation/controllers/enderecos_controller.dart';
 import '../../../features/cliente/presentation/controllers/perfil_cliente_controller.dart';
+import '../../../features/carrinho/presentation/controllers/carrinho_controller.dart';
 import '../../../features/endereco/data/datasources/endereco_remote_data_source.dart';
 import '../../../features/endereco/data/repositories/endereco_repository_impl.dart';
 import '../../../features/endereco/domain/repositories/endereco_repository.dart';
@@ -35,6 +36,12 @@ import '../../../features/item_cardapio/data/repositories/item_cardapio_reposito
 import '../../../features/item_cardapio/domain/repositories/item_cardapio_repository.dart';
 import '../../../features/item_cardapio/domain/usecases/listar_itens_cardapio_use_case.dart';
 import '../../../features/item_cardapio/presentation/controllers/home_itens_cardapio_controller.dart';
+import '../../../features/pedido/data/datasources/pedido_remote_data_source.dart';
+import '../../../features/pedido/data/repositories/pedido_repository_impl.dart';
+import '../../../features/pedido/domain/repositories/pedido_repository.dart';
+import '../../../features/pedido/domain/usecases/criar_pedido_use_case.dart';
+import '../../../features/pedido/domain/usecases/listar_meus_pedidos_use_case.dart';
+import '../../../features/pedido/presentation/controllers/pedidos_controller.dart';
 import '../../../features/restaurante/data/datasources/restaurante_remote_data_source.dart';
 import '../../../features/restaurante/data/repositories/restaurante_repository_impl.dart';
 import '../../../features/restaurante/domain/repositories/restaurante_repository.dart';
@@ -137,6 +144,31 @@ final homeItensCardapioControllerProvider =
   (ref) => HomeItensCardapioController(
     listarItensCardapioUseCase:
         ListarItensCardapioUseCase(ref.watch(itemCardapioRepositoryProvider)),
+  ),
+);
+
+final pedidoRemoteDataSourceProvider = Provider<PedidoRemoteDataSource>(
+  (ref) => PedidoRemoteDataSource(ref.watch(apiClientProvider)),
+);
+
+final pedidoRepositoryProvider = Provider<PedidoRepository>(
+  (ref) => PedidoRepositoryImpl(
+    authLocalDataSource: ref.watch(authLocalDataSourceProvider),
+    remoteDataSource: ref.watch(pedidoRemoteDataSourceProvider),
+  ),
+);
+
+final pedidosControllerProvider = ChangeNotifierProvider<PedidosController>(
+  (ref) => PedidosController(
+    listarMeusPedidosUseCase:
+        ListarMeusPedidosUseCase(ref.watch(pedidoRepositoryProvider)),
+    criarPedidoUseCase: CriarPedidoUseCase(ref.watch(pedidoRepositoryProvider)),
+  ),
+);
+
+final carrinhoControllerProvider = ChangeNotifierProvider<CarrinhoController>(
+  (ref) => CarrinhoController(
+    criarPedidoUseCase: CriarPedidoUseCase(ref.watch(pedidoRepositoryProvider)),
   ),
 );
 

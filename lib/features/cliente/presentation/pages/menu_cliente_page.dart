@@ -1,8 +1,9 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../app/core/di/providers.dart';
+import '../../../../app/core/utils/formatters.dart';
 import '../../../../app/routes/app_routes.dart';
 import '../../../shared/presentation/widgets/cliente_nav_scaffold.dart';
 
@@ -49,7 +50,9 @@ class _MenuClientePageState extends ConsumerState<MenuClientePage> {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    perfil?.telefone ?? 'Telefone não carregado',
+                    perfil?.telefone == null
+                        ? 'Telefone não carregado'
+                        : Formatters.telefone(perfil!.telefone),
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -128,4 +131,3 @@ class _MenuCard extends StatelessWidget {
     );
   }
 }
-
