@@ -18,6 +18,11 @@ class HomeCatalogoContent extends StatelessWidget {
     required this.restaurantesState,
     required this.itensState,
     required this.onPesquisar,
+    this.quantidadeItensCarrinho = 0,
+    this.onAbrirCarrinho,
+    this.onPedirAgora,
+    this.onSelecionarRestaurante,
+    this.onSelecionarItem,
     this.visitante = false,
     this.onEntrar,
     this.onCadastrar,
@@ -28,6 +33,11 @@ class HomeCatalogoContent extends StatelessWidget {
   final HomeRestaurantesState restaurantesState;
   final HomeItensCardapioState itensState;
   final ValueChanged<String> onPesquisar;
+  final int quantidadeItensCarrinho;
+  final VoidCallback? onAbrirCarrinho;
+  final ValueChanged<int>? onPedirAgora;
+  final ValueChanged<int>? onSelecionarRestaurante;
+  final ValueChanged<int>? onSelecionarItem;
   final bool visitante;
   final VoidCallback? onEntrar;
   final VoidCallback? onCadastrar;
@@ -54,10 +64,14 @@ class HomeCatalogoContent extends StatelessWidget {
       padding: EdgeInsets.zero,
       children: [
         Container(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
           decoration: const BoxDecoration(
-            color: Color(0xFF2E7D32),
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+            gradient: LinearGradient(
+              colors: [Color(0xFF143825), Color(0xFF2E7D32), Color(0xFF91C788)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(34)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,12 +125,52 @@ class HomeCatalogoContent extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  const CircleAvatar(
-                    backgroundColor: Color(0x2EFFFFFF),
-                    child: Icon(
-                      Icons.shopping_cart_outlined,
-                      color: Colors.white,
-                    ),
+                  Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: onAbrirCarrinho,
+                          borderRadius: BorderRadius.circular(999),
+                          child: const Padding(
+                            padding: EdgeInsets.all(2),
+                            child: CircleAvatar(
+                              backgroundColor: Color(0x40FFFFFF),
+                              child: Icon(
+                                Icons.shopping_cart_outlined,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (quantidadeItensCarrinho > 0)
+                        Positioned(
+                          right: -2,
+                          top: -2,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF3CD),
+                              borderRadius: BorderRadius.circular(999),
+                              border: Border.all(color: Colors.white, width: 1.5),
+                            ),
+                            child: Text(
+                              '$quantidadeItensCarrinho',
+                              style: const TextStyle(
+                                color: Color(0xFF5C4A00),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                                height: 1,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
@@ -137,7 +191,7 @@ class HomeCatalogoContent extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         SizedBox(
           height: 110,
           child: ListView(
@@ -220,7 +274,10 @@ class HomeCatalogoContent extends StatelessWidget {
                     child: Text(restaurantesState.erro!),
                   ),
                 )
-              : _RestauranteList(restaurantes: restaurantes),
+              : _RestauranteList(
+                  restaurantes: restaurantes,
+                  onSelecionarRestaurante: onSelecionarRestaurante,
+                ),
         ),
         _Section(
           titulo: 'Refei\u00E7\u00F5es recentes',
@@ -239,6 +296,8 @@ class HomeCatalogoContent extends StatelessWidget {
               : _ItemCardapioList(
                   itens: itensRecentes.take(6).toList(),
                   mapaRestaurantes: mapaRestaurantes,
+                  onPedirAgora: onPedirAgora,
+                  onSelecionarItem: onSelecionarItem,
                 ),
         ),
         _Section(
@@ -246,6 +305,7 @@ class HomeCatalogoContent extends StatelessWidget {
           child: _ItemCardapioDestaqueList(
             itens: itensDestaque.take(4).toList(),
             mapaRestaurantes: mapaRestaurantes,
+            onSelecionarItem: onSelecionarItem,
           ),
         ),
         const SizedBox(height: 28),
@@ -267,7 +327,10 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(titulo, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            titulo,
+            style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 24),
+          ),
           const SizedBox(height: 12),
           child,
         ],
@@ -288,9 +351,20 @@ class _CategoriaBubble extends StatelessWidget {
       padding: const EdgeInsets.only(right: 16),
       child: Column(
         children: [
-          CircleAvatar(
-            radius: 34,
-            backgroundColor: const Color(0xFFE8F3E2),
+          Container(
+            width: 68,
+            height: 68,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x10000000),
+                  blurRadius: 18,
+                  offset: Offset(0, 8),
+                ),
+              ],
+            ),
             child: Icon(icone, color: const Color(0xFF2E7D32)),
           ),
           const SizedBox(height: 10),
@@ -302,9 +376,13 @@ class _CategoriaBubble extends StatelessWidget {
 }
 
 class _RestauranteList extends StatelessWidget {
-  const _RestauranteList({required this.restaurantes});
+  const _RestauranteList({
+    required this.restaurantes,
+    this.onSelecionarRestaurante,
+  });
 
   final List<Restaurante> restaurantes;
+  final ValueChanged<int>? onSelecionarRestaurante;
 
   @override
   Widget build(BuildContext context) {
@@ -328,39 +406,45 @@ class _RestauranteList extends StatelessWidget {
           return SizedBox(
             width: 272,
             child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AspectRatio(
-                      aspectRatio: _proporcaoImagemRestaurante,
-                      child: _CatalogoImagem(
-                        imageUrl: restaurante.fotoUrl,
-                        fallbackIcon: Icons.storefront_outlined,
-                        borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onSelecionarRestaurante == null
+                    ? null
+                    : () => onSelecionarRestaurante!(restaurante.id),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AspectRatio(
+                        aspectRatio: _proporcaoImagemRestaurante,
+                        child: _CatalogoImagem(
+                          imageUrl: restaurante.fotoUrl,
+                          fallbackIcon: Icons.storefront_outlined,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      restaurante.nomeFantasia,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Expanded(
-                      child: Text(
-                        restaurante.descricao ??
-                            'Restaurante parceiro com op\u00E7\u00F5es pensadas para o dia a dia.',
-                        maxLines: 2,
+                      const SizedBox(height: 12),
+                      Text(
+                        restaurante.nomeFantasia,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
                       ),
-                    ),
-                  ],
+                      const SizedBox(height: 6),
+                      Expanded(
+                        child: Text(
+                          restaurante.descricao ??
+                              'Restaurante parceiro com op\u00E7\u00F5es pensadas para o dia a dia.',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -375,10 +459,14 @@ class _ItemCardapioList extends StatelessWidget {
   const _ItemCardapioList({
     required this.itens,
     required this.mapaRestaurantes,
+    this.onPedirAgora,
+    this.onSelecionarItem,
   });
 
   final List<ItemCardapio> itens;
   final Map<int, String> mapaRestaurantes;
+  final ValueChanged<int>? onPedirAgora;
+  final ValueChanged<int>? onSelecionarItem;
 
   @override
   Widget build(BuildContext context) {
@@ -392,7 +480,7 @@ class _ItemCardapioList extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 294,
+      height: 356,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         itemCount: itens.length,
@@ -406,77 +494,91 @@ class _ItemCardapioList extends StatelessWidget {
           return SizedBox(
             width: 272,
             child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(10),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AspectRatio(
-                      aspectRatio: _proporcaoImagemItem,
-                      child: _CatalogoImagem(
-                        imageUrl: item.fotoUrl,
-                        fallbackIcon: Icons.lunch_dining_outlined,
-                        borderRadius: BorderRadius.circular(18),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: onSelecionarItem == null ? null : () => onSelecionarItem!(item.id),
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AspectRatio(
+                        aspectRatio: _proporcaoImagemItem,
+                        child: _CatalogoImagem(
+                          imageUrl: item.fotoUrl,
+                          fallbackIcon: Icons.lunch_dining_outlined,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      item.nome,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        height: 1.2,
+                      const SizedBox(height: 12),
+                      Text(
+                        item.nome,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          height: 1.2,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      restauranteNome,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    if (tagsFormatadas.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Wrap(
-                        spacing: 4,
-                        runSpacing: 4,
-                        children: tagsFormatadas
-                            .map(
-                              (tag) => Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
+                      const SizedBox(height: 4),
+                      Text(
+                        restauranteNome,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                      if (tagsFormatadas.isNotEmpty) ...[
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 4,
+                          runSpacing: 4,
+                          children: tagsFormatadas
+                              .map(
+                                (tag) => Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFE8F3E2),
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: Text(
+                                    tag,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: const Color(0xFF2E7D32),
+                                          fontWeight: FontWeight.w700,
+                                          fontSize: 10,
+                                          height: 1,
+                                        ),
+                                  ),
                                 ),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F3E2),
-                                  borderRadius: BorderRadius.circular(999),
-                                ),
-                                child: Text(
-                                  tag,
-                                  style: Theme.of(context).textTheme.bodySmall
-                                      ?.copyWith(
-                                        color: const Color(0xFF2E7D32),
-                                        fontWeight: FontWeight.w700,
-                                        fontSize: 10,
-                                        height: 1,
-                                      ),
-                                ),
-                              ),
-                            )
-                            .toList(),
+                              )
+                              .toList(),
+                        ),
+                      ],
+                      const Spacer(),
+                      Text(
+                        _formatarPreco(variacao?.preco),
+                        style: const TextStyle(
+                          color: Color(0xFF2E7D32),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 20,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton(
+                          onPressed: onPedirAgora == null
+                              ? null
+                              : () => onPedirAgora!(item.id),
+                          child: const Text('Adicionar'),
+                        ),
                       ),
                     ],
-                    const Spacer(),
-                    Text(
-                      _formatarPreco(variacao?.preco),
-                      style: const TextStyle(
-                        color: Color(0xFF2E7D32),
-                        fontWeight: FontWeight.w800,
-                        fontSize: 20,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -491,10 +593,12 @@ class _ItemCardapioDestaqueList extends StatelessWidget {
   const _ItemCardapioDestaqueList({
     required this.itens,
     required this.mapaRestaurantes,
+    this.onSelecionarItem,
   });
 
   final List<ItemCardapio> itens;
   final Map<int, String> mapaRestaurantes;
+  final ValueChanged<int>? onSelecionarItem;
 
   @override
   Widget build(BuildContext context) {
@@ -515,7 +619,9 @@ class _ItemCardapioDestaqueList extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Card(
+            clipBehavior: Clip.antiAlias,
             child: ListTile(
+              onTap: onSelecionarItem == null ? null : () => onSelecionarItem!(item.id),
               contentPadding: const EdgeInsets.all(14),
               leading: SizedBox(
                 width: 60,
